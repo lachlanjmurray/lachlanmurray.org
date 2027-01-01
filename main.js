@@ -2,6 +2,7 @@ import { createCursor } from '/cursor.js'
 import { createLens } from '/lens.js'
 import { createMap } from '/map.js'
 import { createPortrait } from '/portrait.js'
+import { createWeather } from '/weather.js'
 import { createZoom } from '/zoom.js'
 
 const root = document.documentElement
@@ -26,7 +27,7 @@ const paintGrain = () => {
   root.style.setProperty('--grain', `url(${canvas.toDataURL()})`)
 }
 
-const start = (readZoom, drawMap, drawPortrait) => {
+const start = (readZoom, drawMap, showWeather, drawPortrait) => {
   const born = performance.now() / 1000
   let last = born
   let opened = 0
@@ -51,7 +52,9 @@ const start = (readZoom, drawMap, drawPortrait) => {
     root.classList.toggle('near', view.zoom > 0.5)
 
     opened = view.map > 0.01 ? opened + dt : 0
-    if (opened) drawMap(still ? 3.25 : opened)
+    const elapsed = opened && still ? 3.25 : opened
+    if (elapsed) drawMap(elapsed)
+    showWeather?.(elapsed)
     drawPortrait?.({
       develop: still ? 1 : Math.min((time - born) / 2.6, 1),
       tilt: [view.x, -view.y],
@@ -81,4 +84,4 @@ addEventListener('pointerup', ({ target }) => {
 paintGrain()
 createCursor()
 createLens()
-start(figure && createZoom(), place && createMap(place), figure && await createPortrait(figure))
+start(figure && createZoom(), place && createMap(place), place && createWeather(place), figure && await createPortrait(figure))

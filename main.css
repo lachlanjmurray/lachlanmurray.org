@@ -16,6 +16,8 @@
   --depth: 5.2rem;
   --focus: 0;
   --map: 0;
+  --gap: 3.6rem;
+  --chart: min(30.4rem, 100vw - 4rem);
   font-size: clamp(10px, min(2svh, 1.5vw), 15px);
   color: var(--ink);
   background: #050301;
@@ -175,10 +177,17 @@ a::before {
   position: absolute;
   bottom: calc(100% + 0.8rem);
   left: -0.8rem;
-  width: min(30.4rem, 100vw - 4rem);
+  width: var(--chart);
   height: auto;
   opacity: var(--map);
   pointer-events: none;
+}
+
+.place .weather {
+  bottom: 50%;
+  left: calc(100% + var(--gap));
+  width: calc(var(--chart) * 0.4);
+  translate: 0 50%;
 }
 
 .link {
@@ -339,6 +348,13 @@ a:focus-visible {
     --width: calc(100vw - 5.6rem);
     --margin: 2.4rem;
     --depth: 3rem;
+    --gap: 2rem;
+  }
+}
+
+@media (max-width: 389px) {
+  .link {
+    opacity: calc((1 - var(--out)) * (1 - var(--map)));
   }
 }
 

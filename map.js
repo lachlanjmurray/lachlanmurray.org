@@ -3,7 +3,7 @@ const columns = 120
 const inset = 8
 const width = 304
 const height = 146
-const cell = (width - inset * 2) / columns
+export const cell = (width - inset * 2) / columns
 const melbourne = { x: 104, y: 46 }
 const home = { x: inset + (melbourne.x + 0.5) * cell, y: inset + (melbourne.y + 0.5) * cell }
 
