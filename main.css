@@ -21,7 +21,7 @@
   background: #050301;
   color-scheme: dark;
   overscroll-behavior: none;
-  touch-action: pinch-zoom;
+  touch-action: none;
 }
 
 * {

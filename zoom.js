@@ -36,13 +36,20 @@ export const createZoom = () => {
     touch = touches[0].clientY
   }, { passive: true })
 
-  addEventListener('touchmove', ({ touches }) => {
-    if (touches.length > 1) return
+  addEventListener('touchmove', event => {
+    const { touches } = event
+    if (touches.length > 1) {
+      if (event.cancelable) event.preventDefault()
+      return
+    }
     nudge((touch - touches[0].clientY) * 2)
     touch = touches[0].clientY
-  }, { passive: true })
+  }, { passive: false })
 
-  addEventListener('touchend', rest)
+  addEventListener('touchend', ({ touches }) => {
+    rest()
+    if (touches.length) touch = touches[0].clientY
+  })
   addEventListener('touchcancel', rest)
 
   addEventListener('keydown', ({ key, repeat }) => {
