@@ -123,6 +123,10 @@ p {
   --in: clamp(0, var(--zoom) * 2 - 1, 1);
   --dot: 0.3rem;
   --z: calc(var(--depth) * (1 - var(--zoom)));
+  animation: appear 1s 4s backwards;
+}
+
+.ready :is(h1, p) {
   mask: radial-gradient(#000 var(--dot), transparent calc(var(--dot) + 0.5px)) 0 0 / 0.4rem 0.4rem no-clip;
   animation: print 1.4s 0.9s ease-out backwards, unmask 0s 2.3s forwards;
 }
@@ -372,8 +376,7 @@ a:focus-visible {
     transition: none !important;
   }
 
-  h1,
-  p {
+  .ready :is(h1, p) {
     mask: none;
   }
 }

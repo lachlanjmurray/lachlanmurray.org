@@ -113,16 +113,24 @@ export const createPortrait = async figure => {
     program: new Program(gl, { vertex, fragment, uniforms, transparent: true })
   })
 
+  // Resized while drawing, as resizing a canvas clears it
+  let stale = true
+  const expire = () => {
+    stale = true
+  }
+
   const resize = () => {
+    stale = false
     renderer.setSize(figure.clientWidth, figure.clientHeight)
     const dot = parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.35
     uniforms.grid.value = [figure.clientWidth / dot, figure.clientHeight / dot]
   }
-  addEventListener('resize', resize)
-  resize()
+  addEventListener('resize', expire)
+  new ResizeObserver(expire).observe(figure)
   figure.prepend(gl.canvas)
 
   return values => {
+    if (stale) resize()
     for (const name in values) uniforms[name].value = values[name]
     renderer.render({ scene })
   }

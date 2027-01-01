@@ -10,6 +10,11 @@ const figure = document.querySelector('figure')
 const place = document.querySelector('.place')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// Safari can run modules before the stylesheet has loaded, which breaks anything measuring the layout
+const styles = document.querySelector('link[href="/main.css"]')
+if (!styles.sheet) await new Promise(resolve => styles.addEventListener('load', resolve, { once: true }))
+await new Promise(requestAnimationFrame)
+
 const pointer = { x: 0, y: 0 }
 const view = { x: 0, y: 0, pull: 0, zoom: 0, map: 0 }
 
@@ -28,6 +33,10 @@ const paintGrain = () => {
 }
 
 const start = (readZoom, drawMap, showWeather, drawPortrait) => {
+  // Print the text in time with the portrait, unless it has already faded in
+  const [fade] = document.querySelector('h1').getAnimations()
+  if (fade && !fade.effect.getComputedTiming().progress) root.classList.add('ready')
+
   const born = performance.now() / 1000
   let last = born
   let opened = 0
@@ -81,7 +90,9 @@ addEventListener('pointerup', ({ target }) => {
   if (!place?.contains(target)) place?.blur()
 })
 
+const loadPortrait = () => createPortrait(figure).catch(error => console.warn('Portrait unavailable', error))
+
 paintGrain()
 createCursor()
 createLens()
-start(figure && createZoom(), place && createMap(place), place && createWeather(place), figure && await createPortrait(figure))
+start(figure && createZoom(), place && createMap(place), place && createWeather(place), figure && await loadPortrait())
