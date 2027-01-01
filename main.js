@@ -78,6 +78,9 @@ if (!still) {
 }
 
 addEventListener('resize', restoreScroll)
+addEventListener('pointerup', ({ target }) => {
+  if (!place?.contains(target)) place?.blur()
+})
 
 history.scrollRestoration = 'manual'
 restoreScroll()
