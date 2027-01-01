@@ -45,6 +45,8 @@ const start = (readZoom, drawMap, drawPortrait) => {
     follow('y', pointer.y, 3.5)
     follow('pull', readZoom?.() ?? 0, 8)
     follow('zoom', view.pull, 5)
+    const focus = Math.tanh(Math.abs(view.pull - view.zoom) * 3.5)
+    root.style.setProperty('--focus', focus.toFixed(4))
     follow('map', place?.matches(':hover, :focus') ? 1 : 0, 5)
     root.classList.toggle('near', view.zoom > 0.5)
 
@@ -54,7 +56,7 @@ const start = (readZoom, drawMap, drawPortrait) => {
       develop: still ? 1 : Math.min((time - born) / 2.6, 1),
       tilt: [view.x, -view.y],
       fade: view.zoom,
-      focus: Math.abs(view.pull - view.zoom) * 1.7
+      focus
     })
     requestAnimationFrame(frame)
   }
