@@ -48,19 +48,21 @@ vec3 lens(vec2 uv) {
   vec3 sharp = texture2D(photo, uv).rgb;
   if (focus < 0.005) return sharp;
 
-  vec4 sum = vec4(sharp, 1) * 0.5;
+  float scale = 1.0 + fade * 0.72;
+  vec4 sum = vec4(sqrt(sharp), 1) * 0.5;
   vec3 bokeh = vec3(0);
   for (float i = 0.5; i < 56.0; i++) {
-    float far = sqrt(i / 56.0) * focus * 0.025;
+    float far = sqrt(i / 56.0) * focus * 0.025 / scale;
     vec2 spot = uv + far * vec2(cos(i * 2.4), sin(i * 2.4) * grid.x / grid.y);
     vec3 light = texture2D(photo, spot, focus * 2.0).rgb;
     vec2 scene = texture2D(depth, spot).rg;
-    float radius = (focus * 1.5 - scene.r * 0.5) * 0.016;
+    float radius = (focus * 1.5 - scene.r * 0.5) * 0.016 / scale;
     float lit = smoothstep(far - 0.001, far + 0.001, radius);
-    sum += vec4(light, 1) * lit;
+    sum += vec4(sqrt(light), 1) * lit;
     bokeh += light * lit * scene.g;
   }
-  return sum.rgb / sum.a + bokeh * focus * 0.08;
+  vec3 soft = sum.rgb / sum.a;
+  return soft * soft + bokeh * focus * 0.08;
 }
 
 void main() {

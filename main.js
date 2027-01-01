@@ -2,6 +2,7 @@ import { createCursor } from '/cursor.js'
 import { createLens } from '/lens.js'
 import { createMap } from '/map.js'
 import { createPortrait } from '/portrait.js'
+import { createZoom } from '/zoom.js'
 
 const root = document.documentElement
 const figure = document.querySelector('figure')
@@ -9,11 +10,7 @@ const place = document.querySelector('.place')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const pointer = { x: 0, y: 0 }
-const view = { x: 0, y: 0, zoom: 0, focus: 0, map: 0 }
-let scroll = 0
-
-const range = () => root.scrollHeight - innerHeight
-const restoreScroll = () => scrollTo(0, range() * (1 - scroll))
+const view = { x: 0, y: 0, pull: 0, zoom: 0, map: 0 }
 
 const paintGrain = () => {
   const canvas = document.createElement('canvas')
@@ -29,7 +26,7 @@ const paintGrain = () => {
   root.style.setProperty('--grain', `url(${canvas.toDataURL()})`)
 }
 
-const start = (drawMap, drawPortrait) => {
+const start = (readZoom, drawMap, drawPortrait) => {
   const born = performance.now() / 1000
   let last = born
   let opened = 0
@@ -44,12 +41,10 @@ const start = (drawMap, drawPortrait) => {
       root.style.setProperty(`--${name}`, view[name].toFixed(4))
     }
 
-    scroll = range() > 0 ? 1 - Math.min(scrollY / range(), 1) : 0
-
     follow('x', pointer.x, 3.5)
     follow('y', pointer.y, 3.5)
-    follow('zoom', scroll, 5)
-    follow('focus', Math.min(Math.abs(scroll - view.zoom) * 2, 1), 6)
+    follow('pull', readZoom?.() ?? 0, 8)
+    follow('zoom', view.pull, 5)
     follow('map', place?.matches(':hover, :focus') ? 1 : 0, 5)
     root.classList.toggle('near', view.zoom > 0.5)
 
@@ -59,7 +54,7 @@ const start = (drawMap, drawPortrait) => {
       develop: still ? 1 : Math.min((time - born) / 2.6, 1),
       tilt: [view.x, -view.y],
       fade: view.zoom,
-      focus: view.focus
+      focus: Math.abs(view.pull - view.zoom) * 1.7
     })
     requestAnimationFrame(frame)
   }
@@ -77,14 +72,11 @@ if (!still) {
   })
 }
 
-addEventListener('resize', restoreScroll)
 addEventListener('pointerup', ({ target }) => {
   if (!place?.contains(target)) place?.blur()
 })
 
-history.scrollRestoration = 'manual'
-restoreScroll()
 paintGrain()
 createCursor()
 createLens()
-start(place && createMap(place), figure && await createPortrait(figure))
+start(figure && createZoom(), place && createMap(place), figure && await createPortrait(figure))

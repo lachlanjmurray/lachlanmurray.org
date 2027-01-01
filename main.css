@@ -19,9 +19,8 @@
   color: var(--ink);
   background: #050301;
   color-scheme: dark;
-  height: 220svh;
   overscroll-behavior: none;
-  scrollbar-width: none;
+  touch-action: pinch-zoom;
 }
 
 * {
@@ -33,10 +32,6 @@
 ::selection {
   color: #050301;
   background: var(--ink);
-}
-
-:root:not(:has(.connect)) {
-  height: 100svh;
 }
 
 body {
