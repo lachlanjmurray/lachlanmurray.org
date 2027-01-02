@@ -90,6 +90,11 @@ addEventListener('pointerup', ({ target }) => {
   if (!place?.contains(target)) place?.blur()
 })
 
+// Done here as Safari ignores the mask throughout if a CSS animation removes it
+addEventListener('animationend', ({ animationName, target }) => {
+  if (animationName === 'print') target.style.mask = 'none'
+})
+
 const loadPortrait = () => createPortrait(figure).catch(error => console.warn('Portrait unavailable', error))
 
 paintGrain()

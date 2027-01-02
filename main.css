@@ -128,7 +128,7 @@ p {
 
 .ready :is(h1, p) {
   mask: radial-gradient(#000 var(--dot), transparent calc(var(--dot) + 0.5px)) 0 0 / 0.4rem 0.4rem no-clip;
-  animation: print 1.4s 0.9s ease-out backwards, unmask 0s 2.3s forwards;
+  animation: print 1.4s 0.9s ease-out backwards;
 }
 
 h1 {
@@ -321,12 +321,6 @@ a:focus-visible {
 @keyframes print {
   from {
     --dot: -1px;
-  }
-}
-
-@keyframes unmask {
-  to {
-    mask: none;
   }
 }
 
